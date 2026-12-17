@@ -39,6 +39,18 @@ def test_default_toml_round_trips(tmp_path, monkeypatch):
     assert cfg.nested_folders is False
 
 
+def test_readme_config_example_loads_hidden_models(tmp_path):
+    readme = Path(__file__).resolve().parents[1] / "README.md"
+    configure = readme.read_text(encoding="utf-8").split("## Configure", 1)[1]
+    example = configure.split("```toml\n", 1)[1].split("```", 1)[0]
+    target = tmp_path / "config.toml"
+    target.write_text(example, encoding="utf-8")
+
+    loaded = config.load_file(target)
+    assert loaded.hide_models == {"5.6-sol"}
+    assert [pane.name for pane in loaded.utility.panes] == ["top", "bottom_left", "bottom_right"]
+
+
 def test_nested_folders(tmp_path):
     f = tmp_path / "c.toml"
     f.write_text("nested_folders = true\n")

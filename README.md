@@ -185,12 +185,14 @@ corral config show      # the settings in effect
 
 The file lives at `$CORRAL_CONFIG`, else `$XDG_CONFIG_HOME/corral/config.toml`,
 else `~/.config/corral/config.toml` (on macOS too). Every key is optional.
+Keep top-level keys such as `hide_models` above the first TOML table.
 
 ```toml
 root = "~/Code"                     # also --root / $CORRAL_ROOT
 scan_depth = 3
 nested_folders = false              # also list plain nested folders
 default_agents = ["sonnet/medium"]
+hide_models = ["5.6-sol"]           # built-in models you don't want offered
 
 [[utility.panes]]                   # the utility tab, built in this order
 name = "top"
@@ -211,8 +213,6 @@ split = "bottom_left"
 direction = "right"
 percent = 65
 git_only = true                     # a plain shell outside a git repo
-
-hide_models = ["5.6-sol"]           # built-in models you don't want offered
 
 [[models]]                          # a custom model; any herdr agent kind
 key = "gem"

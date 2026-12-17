@@ -1056,6 +1056,9 @@ default_agents = ["sonnet/medium"]
 refresh_seconds = 3.0
 agent_timeout_ms = 60000
 
+# Hide built-in models you don't want offered. Keep this above all tables.
+# hide_models = ["5.6-sol", "terra"]
+
 # The utility tab, the first tab of every workspace: its panes, in the order
 # they are built. The first pane is the tab's own; each later one splits an
 # earlier pane (`split`, by name) "right" or "down", and `percent` (10-90) is
@@ -1104,8 +1107,6 @@ git_only = true
 # effort levels: Claude Code's aliases (opus, sonnet, fable, haiku and any
 # other its --help names) and the models `codex debug models` lists, or
 # corral's packaged list when one can't say. `corral models` lists them.
-# Hide the ones you don't want:
-# hide_models = ["5.6-sol", "terra"]
 
 # Custom models, added to the built-ins; one with a built-in's key replaces
 # it. `tool` is the herdr agent kind (claude, codex, gemini, opencode, ...).

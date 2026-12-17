@@ -57,6 +57,19 @@ def test_config_init_and_show(run, tmp_path, capsys):
     assert list(shown).index("nested_folders") == list(shown).index("scan_depth") + 1
 
 
+def test_uncommenting_hide_models_in_init_is_visible_in_config_show(run, tmp_path, capsys):
+    target = tmp_path / "config.toml"
+    assert run("config", "init", "--config", str(target)) == 0
+    capsys.readouterr()
+    starter = target.read_text(encoding="utf-8")
+    active = starter.replace("# hide_models = ", "hide_models = ", 1)
+    assert active != starter
+    target.write_text(active, encoding="utf-8")
+
+    assert run("config", "show", "--config", str(target), "--json") == 0
+    assert json.loads(capsys.readouterr().out)["hide_models"] == ["5.6-sol", "terra"]
+
+
 def test_config_show_prints_the_utility_panes(run, tmp_path, capsys):
     assert run("config", "show") == 0
     u = json.loads(capsys.readouterr().out)["utility"]
