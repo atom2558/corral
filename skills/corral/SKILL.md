@@ -22,7 +22,8 @@ The agent in it is named after the label (`claude-sonnet-medium-2`).
 **Use the CLI with `--json`, not the TUI.** Bare `corral` opens an
 interactive TUI meant for the human. Every command takes `--json`: the result
 is JSON on stdout, progress lines go to stderr. Exit codes: `0` ok, `1` some
-target failed, `2` usage or config error, `3` herdr not running.
+target failed, `2` usage or config error, `3` herdr not running. An unknown
+user in a `~user` project, working directory, root, or config path returns `2`.
 
 ## Look before acting
 

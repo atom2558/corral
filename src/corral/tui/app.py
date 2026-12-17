@@ -248,7 +248,7 @@ class CorralApp(App):
         if saved is None:
             return
         if self.root_override:
-            saved.root = Path(self.root_override).expanduser()
+            saved.root = config.require_user_path(self.root_override, "root")
         self.cfg = saved
         self.sub_title = config.tilde(saved.root)
         self.ptree = Tree(saved.root, {}, [])

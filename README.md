@@ -123,7 +123,8 @@ corral harnesses upgrade                # upgrade Claude Code and Codex
 Every command takes `--json`: the result goes to stdout as JSON, progress to
 stderr. Exit codes: `0` ok, `1` a target failed, `2` usage/config error, `3`
 herdr not running. `--json`, `--root` and `--config` go before or after the
-command (`corral --root ~/Work ls`).
+command (`corral --root ~/Work ls`). An unknown user in a `~user` path for
+`up`, `tab --cwd`, `--root`, or `--config` gives a usage/config error.
 
 ### Starting fresh
 

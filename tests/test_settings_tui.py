@@ -797,3 +797,16 @@ async def test_the_screen_shows_names_literally_and_lists_what_it_cant_draw(
         await show_tab(pilot, s, "tab-utility")
         listed = str(s.query_one("#util-diagram").render())
         assert listed == "\n".join(f"p{i}: shell" for i in range(6))
+
+
+async def test_unknown_home_in_settings_is_reported_without_saving(app, cfg_path):
+    before = cfg_path.read_text()
+    async with app.run_test(size=(160, 50)) as pilot:
+        screen = await open_settings(pilot, app)
+        screen.query_one("#root", Input).value = "~corral_no_such_user_xyz/folder"
+        await settle(pilot, app, 0.5)
+        assert "no home directory" in str(screen.query_one("#root-status").render())
+        await pilot.press("ctrl+s")
+        await settle(pilot, app)
+        assert app.screen is screen
+    assert cfg_path.read_text() == before

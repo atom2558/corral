@@ -637,3 +637,10 @@ def test_the_skills_control_center_example_loads():
         config.ControlTab(agent="opus/high"),
         config.ControlTab("Notes", folder="~/notes"),
     )
+
+
+def test_unknown_home_in_file_root_fails_cleanly(tmp_path):
+    path = tmp_path / "config.toml"
+    path.write_text('root = "~corral_no_such_user_xyz/project"\n')
+    with pytest.raises(ConfigError, match="root: no home directory"):
+        config.load_file(path)

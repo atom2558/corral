@@ -558,11 +558,11 @@ class Config:
         return list(model.efforts) or self.efforts_for(model.tool)
 
 
-def config_path() -> Path:
-    if env := os.environ.get("CORRAL_CONFIG"):
-        return Path(env).expanduser()
+def config_path(override: str | None = None) -> Path:
+    if selected := override or os.environ.get("CORRAL_CONFIG"):
+        return require_user_path(selected, "config")
     base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "corral" / "config.toml"
+    return require_user_path(base, "config directory") / "corral" / "config.toml"
 
 
 def load_file(path: Path | None = None) -> Config:
@@ -586,7 +586,7 @@ def load(path: Path | None = None, root: str | None = None) -> Config:
     cfg = load_file(path)
     override = root_override(root)
     if override:
-        cfg.root = Path(override).expanduser()
+        cfg.root = require_user_path(override, "root")
     return cfg
 
 
@@ -741,7 +741,7 @@ def _control_center(table: dict, cfg: Config) -> ControlCenter:
 def from_dict(data: dict) -> Config:
     cfg = Config()
     if "root" in data:
-        cfg.root = Path(_expect(data, "root", str)).expanduser()
+        cfg.root = require_user_path(_expect(data, "root", str), "root")
     if "scan_depth" in data:
         cfg.scan_depth = _expect(data, "scan_depth", int)
     if "nested_folders" in data:
@@ -856,6 +856,14 @@ def expand_user(path: str | Path) -> Path | None:
         return Path(path).expanduser()
     except RuntimeError:
         return None
+
+
+def require_user_path(path: str | Path, label: str) -> Path:
+    """Expand a user-supplied path or explain why its home cannot be found."""
+    expanded = expand_user(path)
+    if expanded is None:
+        raise ConfigError(f"{label}: no home directory for {str(path)!r}")
+    return expanded
 
 
 def to_data(cfg: Config) -> dict:

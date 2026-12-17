@@ -619,3 +619,27 @@ def test_the_help_covers_favorites(capsys):
     with pytest.raises(SystemExit):
         cli.main(["ls", "--help"])
     assert "--favorites" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("args", "label"),
+    [
+        (("up", "~corral_no_such_user_xyz/project"), "project directory"),
+        (("ls", "--root", "~corral_no_such_user_xyz/project"), "root"),
+        (("config", "show", "--config", "~corral_no_such_user_xyz/config.toml"), "config"),
+    ],
+)
+def test_unknown_home_in_cli_paths_exits_as_usage(run, capsys, args, label):
+    assert run(*args) == cli.EXIT_USAGE
+    err = capsys.readouterr().err
+    assert f"{label}: no home directory" in err
+    assert "Traceback" not in err
+
+
+def test_tab_unknown_home_exits_as_usage(run, root, capsys):
+    assert run("up", str(root / "courses"), "--no-agent", "--json") == cli.EXIT_OK
+    ws = json.loads(capsys.readouterr().out)["workspace"]
+    assert (
+        run("tab", "opus", "--workspace", ws, "--cwd", "~corral_no_such_user_xyz") == cli.EXIT_USAGE
+    )
+    assert "working directory: no home directory" in capsys.readouterr().err

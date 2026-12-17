@@ -46,7 +46,7 @@ class Ctx:
         self.args = args
         self.json = bool(getattr(args, "json", False))
         self.cfg: Config = config.load(
-            Path(args.config).expanduser() if getattr(args, "config", None) else None,
+            config.config_path(getattr(args, "config", None)),
             root=getattr(args, "root", None),
         )
         self.herdr = Herdr()
@@ -85,11 +85,12 @@ def _plain(obj):
 
 def cmd_up(ctx: Ctx) -> int:
     a = ctx.args
+    path = config.require_user_path(a.dir or ".", "project directory")
     ctx.need_herdr()
     res = ops.up(
         ctx.herdr,
         ctx.cfg,
-        Path(a.dir or ".").expanduser(),
+        path,
         label=a.label,
         agents=a.agent or None,
         no_agent=a.no_agent,
@@ -249,7 +250,7 @@ def cmd_ls(ctx: Ctx) -> int:
 def cmd_favorite(ctx: Ctx) -> int:
     a = ctx.args
     # No need_herdr: favorites are config, not workspaces (DEC-32).
-    path = Path(a.config).expanduser() if a.config else config.config_path()
+    path = config.config_path(a.config)
     res = ops.favorite(ctx.cfg, a.target, remove=a.remove, path=path, report=ctx.report)
     ctx.emit(res)
     return EXIT_OK if res.ok else EXIT_FAILED
@@ -387,7 +388,7 @@ def cmd_harnesses_upgrade(ctx: Ctx) -> int:
 
 def cmd_config(ctx: Ctx) -> int:
     a = ctx.args
-    path = Path(a.config).expanduser() if a.config else config.config_path()
+    path = config.config_path(a.config)
     if a.action == "path":
         print(path)
     elif a.action == "init":
@@ -424,11 +425,11 @@ def cmd_tui(ctx: Ctx) -> int:
 
     override = getattr(ctx.args, "dir", None) or config.root_override(ctx.args.root)
     if override:
-        ctx.cfg.root = Path(override).expanduser()
+        ctx.cfg.root = config.require_user_path(override, "root")
         if not ctx.cfg.root.is_dir():
             raise ConfigError(f"root is not a directory: {ctx.cfg.root}")
     # A bad root from the config file opens the TUI's settings instead.
-    path = Path(ctx.args.config).expanduser() if ctx.args.config else config.config_path()
+    path = config.config_path(ctx.args.config)
     run(ctx.cfg, path, override)
     return EXIT_OK
 
@@ -447,7 +448,7 @@ def _tui_command(ctx: Ctx) -> str:
     if config.root_override(a.root):
         argv += ["--root", str(ctx.cfg.root.absolute())]
     if a.config or os.environ.get("CORRAL_CONFIG"):
-        path = Path(a.config).expanduser() if a.config else config.config_path()
+        path = config.config_path(a.config)
         argv += ["--config", str(path.absolute())]
     return shlex.join(argv)
 

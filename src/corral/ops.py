@@ -20,7 +20,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from corral import config, labels, tools
-from corral.config import CONTROL_CENTER, CORRAL_TAB, Config, ConfigError, ControlTab, expand_user
+from corral.config import (
+    CONTROL_CENTER,
+    CORRAL_TAB,
+    Config,
+    ConfigError,
+    ControlTab,
+    expand_user,
+    require_user_path,
+)
 from corral.herdr import Herdr, HerdrError, Snapshot
 from corral.projects import Tree, agent_tabs, find_workspace, label_for, match_workspaces, scan
 
@@ -377,7 +385,7 @@ def up(
     existing                -> focus it, change nothing
     new                     -> build another even if the label is taken
     """
-    path = path.expanduser().resolve()
+    path = require_user_path(path, "project directory").resolve()
     if not path.is_dir():
         raise ConfigError(f"not a directory: {path}")
     label = label or label_for(path, cfg.root)
@@ -450,6 +458,7 @@ def tab(
     report: Report = _quiet,
 ) -> list[TabResult]:
     """Open agent tab(s) in ws (default: the workspace this runs in)."""
+    folder = require_user_path(cwd, "working directory") if cwd else None
     ws = ws or self_workspace()
     if not ws:
         raise ConfigError("no --workspace given and not running inside a herdr pane")
@@ -458,7 +467,7 @@ def tab(
     snap = h.snapshot()
     if not snap.workspace(ws):
         raise ConfigError(f"no workspace {ws}")
-    cwd = str(Path(cwd).expanduser()) if cwd else (workspace_cwd(snap, ws) or str(Path.cwd()))
+    cwd = str(folder) if folder else (workspace_cwd(snap, ws) or str(Path.cwd()))
     out = []
     for s in specs:
         out.append(
